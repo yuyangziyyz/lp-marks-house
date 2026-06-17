@@ -1,36 +1,37 @@
 const navToggle = document.querySelector(".nav-toggle");
-const globalNav = document.querySelector(".global-nav");
-const headerCta = document.querySelector(".header-cta");
+const spNav = document.querySelector(".sp-nav");
+const spNavOverlay = document.querySelector(".sp-nav-overlay");
 const brandLink = document.querySelector(".brand");
 const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
 const casePanels = Array.from(document.querySelectorAll(".case-panel"));
 const simForm = document.querySelector("#sim-form");
 const simResult = document.querySelector("#sim-result");
 
-if (navToggle && globalNav && headerCta) {
+if (navToggle && spNav) {
   const closeNav = () => {
     navToggle.setAttribute("aria-expanded", "false");
-    globalNav.classList.remove("is-open");
-    headerCta.classList.remove("is-open");
+    spNav.classList.remove("is-open");
+    spNav.setAttribute("aria-hidden", "true");
+    if (spNavOverlay) spNavOverlay.classList.remove("is-open");
     document.body.classList.remove("is-nav-open");
   };
 
   navToggle.addEventListener("click", () => {
     const open = navToggle.getAttribute("aria-expanded") === "true";
     navToggle.setAttribute("aria-expanded", String(!open));
-    globalNav.classList.toggle("is-open", !open);
-    headerCta.classList.toggle("is-open", !open);
+    spNav.classList.toggle("is-open", !open);
+    spNav.setAttribute("aria-hidden", String(open));
+    if (spNavOverlay) spNavOverlay.classList.toggle("is-open", !open);
     document.body.classList.toggle("is-nav-open", !open);
   });
 
-  globalNav.addEventListener("click", (event) => {
-    if (event.target.tagName !== "A") return;
-    closeNav();
+  spNav.addEventListener("click", (event) => {
+    if (event.target.tagName === "A") closeNav();
   });
 
-  headerCta.addEventListener("click", (event) => {
-    if (event.target.closest("a")) closeNav();
-  });
+  if (spNavOverlay) {
+    spNavOverlay.addEventListener("click", closeNav);
+  }
 
   if (brandLink) {
     brandLink.addEventListener("click", closeNav);
@@ -96,7 +97,7 @@ if (simForm && simResult) {
   });
 }
 
-/* ---- FV Animation ---- */
+/* ---- FVアニメーション ---- */
 (function () {
   var fvCar = document.getElementById('fv-car');
   if (!fvCar) return;
@@ -113,14 +114,17 @@ if (simForm && simResult) {
     './img/car-03.png'
   ];
 
-  var isMobile = window.innerWidth < 768;
   var carW = 0, stageW = 0;
   var currentIndex = 0, prevIndex = -1;
   var totalCount   = slogans.length;
   var STATE        = { IN: 0, STAY: 1, OUT: 2 };
   var currentState = STATE.IN;
   var stayTimer = 0, stayDuration = 2000;
-  var speedIn = 0.4, speedOut = 0.6;
+
+  function isMobile()  { return window.innerWidth < 768; }
+  function isTouch()   { return window.innerWidth < 1025; }
+  function speedIn()   { return isMobile() ? 0.2 : 0.4; }
+  function speedOut()  { return isMobile() ? 0.3 : 0.6; }
   var phaseStart = 0, phaseEnd = 0, phaseDur = 0, phaseElapsed = 0;
   var current = 0, lastTime = 0;
 
@@ -133,6 +137,8 @@ if (simForm && simResult) {
   }
 
   function initTurn() {
+    stageW = stage.clientWidth;
+    carW   = fvCar.offsetWidth || 120;
     carImg.src = carImages[currentIndex];
     slogans.forEach(function (s, i) {
       if (i === currentIndex) {
@@ -146,10 +152,10 @@ if (simForm && simResult) {
         s.style.clipPath = 'polygon(0 0, 0 0, 0 100%, 0 100%)';
       }
     });
-    var stop = stageW * 0.9 - carW;
+    var stop = isTouch() ? stageW + carW : stageW * 0.9 - carW;
     phaseStart   = -carW;
     phaseEnd     = stop;
-    phaseDur     = (stop + carW) / speedIn;
+    phaseDur     = (stop + carW) / speedIn();
     phaseElapsed = 0;
     current      = phaseStart;
     currentState = STATE.IN;
@@ -161,10 +167,13 @@ if (simForm && simResult) {
     var dt   = Math.min(timestamp - lastTime, 50);
     lastTime = timestamp;
 
-    var stop         = stageW * 0.9 - carW;
-    var end          = stageW + carW;
-    var sloganOffset = stageW * 0.2; // padding-left: 20vw
-    var sloganW      = stageW * 0.6; // container 80% − padding 20vw
+    stageW = stage.clientWidth;
+    carW   = fvCar.offsetWidth || 120;
+
+    var stop         = isTouch() ? stageW + carW     : stageW * 0.9 - carW;
+    var end          = isTouch() ? stageW + carW + 1 : stageW + carW;
+    var sloganOffset = isTouch() ? 0                 : stageW * 0.2;
+    var sloganW      = isTouch() ? Math.max(1, stageW - carW) : stageW * 0.6;
 
     if (currentState === STATE.IN) {
       phaseElapsed += dt;
@@ -194,7 +203,7 @@ if (simForm && simResult) {
       if (stayTimer >= stayDuration) {
         phaseStart   = stop;
         phaseEnd     = end;
-        phaseDur     = (end - stop) / speedOut;
+        phaseDur     = Math.max(1, (end - stop)) / speedOut();
         phaseElapsed = 0;
         currentState = STATE.OUT;
       }
@@ -226,28 +235,8 @@ if (simForm && simResult) {
     });
   }
 
-  /* SP: fv-container 全体を 90° 右回転させてから animation を開始 */
-  function applyMobileRotation() {
-    fvContainer.style.width    = '100vh';
-    fvContainer.style.position = 'absolute';
-
-    requestAnimationFrame(function () {
-      var h = fvContainer.offsetHeight; // original height → visual width after rotation
-      var w = fvContainer.offsetWidth;  // 100vh → visual height after rotation
-      fvContainer.style.transformOrigin = 'top left';
-      /* translateX(h) rotate(90deg): 先に回転, 次に右にシフト → 画面内に収める */
-      fvContainer.style.transform = 'translateX(' + h + 'px) rotate(90deg)';
-      fvSection.style.height = w + 'px';
-      startAnimation();
-    });
-  }
-
   function onReady() {
-    if (isMobile) {
-      applyMobileRotation();
-    } else {
-      startAnimation();
-    }
+    startAnimation();
   }
 
   if (carImg.complete && carImg.naturalWidth > 0) {

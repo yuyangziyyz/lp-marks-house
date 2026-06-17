@@ -53,9 +53,18 @@ select {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid rgba(219, 228, 238, 0.9);
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: -1;
+  pointer-events: none;
 }
 
 .header-inner {
@@ -185,6 +194,23 @@ select {
   height: 2px;
   margin: 5px auto;
   background: #fff;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* SP専用ドロワー — デスクトップでは非表示 */
+.sp-nav,
+.sp-nav-overlay {
+  display: none;
 }
 
 .section-label {
@@ -242,7 +268,7 @@ select {
   box-shadow: 0 12px 28px rgba(0, 43, 91, 0.07);
 }
 
-/* ── Worries: bubble layout ── */
+/* ── お悩みセクション: 吹き出しレイアウト ── */
 #worries {
   background-image: linear-gradient(to bottom, rgba(44, 142, 247, 0.3), rgba(78, 224, 247, 0));
 }
@@ -297,7 +323,7 @@ select {
   width: 100%;
 }
 
-/* tails: all point downward toward center */
+/* 吹き出しの尾: すべて下方向（中央の人物に向かって）*/
 .worry-bubble::before,
 .worry-bubble::after {
   content: '';
@@ -315,27 +341,27 @@ select {
   border-bottom: none;
 }
 
-/* bubble-1 (row1 left): tail toward bottom-right */
+/* バブル1（1行目左）: 尾は右下方向 */
 .bubble-1::before { bottom: -13px; right: 28px; }
 .bubble-1::after  { bottom: -10px; right: 31px; }
 
-/* bubble-2 (row1 center): tail straight down */
+/* バブル2（1行目中央）: 尾は真下 */
 .bubble-2::before { bottom: -13px; left: 50%; transform: translateX(-50%); }
 .bubble-2::after  { bottom: -10px; left: 50%; transform: translateX(-50%); }
 
-/* bubble-3 (row1 right): tail toward bottom-left */
+/* バブル3（1行目右）: 尾は左下方向 */
 .bubble-3::before { bottom: -13px; left: 28px; }
 .bubble-3::after  { bottom: -10px; left: 31px; }
 
-/* bubble-4 (row2 left): tail toward bottom-right */
+/* バブル4（2行目左）: 尾は右下方向 */
 .bubble-4::before { bottom: -13px; right: 28px; }
 .bubble-4::after  { bottom: -10px; right: 31px; }
 
-/* bubble-5 (row2 right): tail toward bottom-left */
+/* バブル5（2行目右）: 尾は左下方向 */
 .bubble-5::before { bottom: -13px; left: 28px; }
 .bubble-5::after  { bottom: -10px; left: 31px; }
 
-/* ── Service: Pentagon Venn Diagram ── */
+/* ── サービスセクション: 五角形ベン図 ── */
 #service {
   background-color: #ffffff;
   background-image: linear-gradient(to bottom, rgba(78, 224, 247, 0), rgba(44, 142, 247, 0.3));
@@ -361,14 +387,14 @@ select {
   display: none;
 }
 
-/* Pentagon layout — R=185px, center (330,330), clockwise from top
-   p1 top       center(330,145)  TL(190,  5)
-   p2 top-right center(506,273)  TL(366,133)
-   p3 bot-right center(439,480)  TL(299,340)
-   p4 bot-left  center(221,480)  TL( 81,340)
-   p5 top-left  center(154,273)  TL( 14,133)
-   Adjacent dist ≈ 218 px < 280 px → ~62 px overlap per pair
-   Non-adjacent dist ≈ 352 px > 280 px → no unintended overlap
+/* 五角形の配置計算 — 半径R=185px、中心(330,330)、時計回りで頂点から
+   p1 上       中心(330,145)  左上隅(190,  5)
+   p2 右上     中心(506,273)  左上隅(366,133)
+   p3 右下     中心(439,480)  左上隅(299,340)
+   p4 左下     中心(221,480)  左上隅( 81,340)
+   p5 左上     中心(154,273)  左上隅( 14,133)
+   隣接円間距離 ≈ 218px < 280px → 1ペアあたり約62pxのオーバーラップ
+   非隣接円間距離 ≈ 352px > 280px → 意図しないオーバーラップなし
 */
 
 .service-point {
@@ -411,7 +437,7 @@ select {
   max-width: 160px;
 }
 
-/* ── point-1: Cyan (top) ── */
+/* ── ポイント1: シアン（上） ── */
 .point-1 {
   top: 5px;
   left: 190px;
@@ -436,7 +462,7 @@ select {
   z-index: 10;
 }
 
-/* ── point-2: Electric Blue (top-right) ── */
+/* ── ポイント2: エレクトリックブルー（右上） ── */
 .point-2 {
   top: 133px;
   left: 366px;
@@ -459,7 +485,7 @@ select {
   z-index: 10;
 }
 
-/* ── point-3: Violet (bottom-right) ── */
+/* ── ポイント3: バイオレット（右下） ── */
 .point-3 {
   top: 340px;
   left: 299px;
@@ -481,7 +507,7 @@ select {
   z-index: 10;
 }
 
-/* ── point-4: Indigo (bottom-left) ── */
+/* ── ポイント4: インディゴ（左下） ── */
 .point-4 {
   top: 340px;
   left: 81px;
@@ -504,7 +530,7 @@ select {
   z-index: 10;
 }
 
-/* ── point-5: Teal (top-left) ── */
+/* ── ポイント5: ティール（左上） ── */
 .point-5 {
   top: 133px;
   left: 14px;
@@ -1011,13 +1037,6 @@ select {
     overflow: hidden;
   }
 
-  body.is-nav-open .site-header {
-    position: fixed;
-    inset: 0;
-    height: 100dvh;
-    overflow-y: auto;
-  }
-
   .container,
   .container.narrow {
     width: calc(100% - 32px);
@@ -1029,13 +1048,7 @@ select {
 
   .header-inner {
     min-height: 68px;
-    flex-wrap: wrap;
     padding: 10px 16px;
-  }
-
-  body.is-nav-open .header-inner {
-    min-height: 100dvh;
-    align-content: flex-start;
   }
 
   .brand small {
@@ -1052,40 +1065,71 @@ select {
     display: none;
   }
 
-  .global-nav.is-open {
-    order: 3;
-    flex: 0 0 100%;
-    display: grid;
-    align-items: stretch;
-    gap: 10px;
-    width: 100%;
-    padding: 18px 0 0;
+  /* SP専用ドロワー */
+  .sp-nav {
+    display: block;
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 200;
+    background: #fff;
     border-top: 1px solid var(--line);
-    white-space: normal;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
   }
 
-  .global-nav.is-open a {
+  .sp-nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .sp-nav-links a {
     display: block;
-    width: 80vw;
-    padding: 4px 10px;
+    padding: 14px 24px;
     border-bottom: 1px solid var(--line);
     color: var(--main);
     font-size: 16px;
+    text-decoration: none;
   }
 
-  .header-cta.is-open {
-    order: 4;
-    flex: 0 0 100%;
-    display: grid;
-    width: 100%;
+  .sp-nav-links a:active {
+    background: var(--bg);
+  }
+
+  .sp-nav-cta {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
-    margin-top: auto;
-    padding: 24px 0 14px;
-    background: #fff;
+    padding: 24px 24px 40px;
   }
 
-  .global-nav {
-    font-size: 14px;
+  .sp-nav-cta .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* オーバーレイ */
+  .sp-nav-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    background: rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .sp-nav-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .btn {
@@ -1111,7 +1155,7 @@ select {
 
   .section-head h2,
   .conversion h2 {
-    font-size: 28px;
+    font-size: 26px;
   }
 
   .voice-grid,
@@ -1126,17 +1170,17 @@ select {
 
   .worry-row {
     flex-direction: column;
+    align-items: center;
     gap: 14px;
   }
 
   .worry-bubble {
     flex: none;
-    width: 100%;
+    width: 88%;
   }
 
   .worry-center {
-    width: 160px;
-    height: 160px;
+    max-width: 320px;
   }
 
   .worry-bubble::before,
@@ -1268,7 +1312,7 @@ select {
 }
 
 /* ================================================================
-   FV Animation Section
+   FVアニメーションセクション
    ================================================================ */
 .fv-section {
     width: 100%;
@@ -1397,20 +1441,69 @@ select {
     display: block;
 }
 
-/* SP: fv-container ごと 90° 右回転。
-   width・transform・fv-section の height は JS が設定する。 */
+/* タブレット: 幅制限なし・テキスト折り返し許可 */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .slogan-container {
+        width: 100%;
+        overflow: visible;
+    }
+
+    .slogan-track {
+        height: 110px;
+    }
+
+    .slogan-item {
+        font-size: 22px;
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+    .slogan-en {
+        font-size: 12px;
+    }
+}
+
+/* SP: シンプルな縦レイアウト */
 @media (max-width: 767px) {
     .fv-section {
-        position: relative;
+        height: 50vh;
     }
 
-    .fv-container {
-        position: absolute;
-        top: 0;
-        left: 0;
+    /* 3分割の比率調整: animation-stageを広めに確保 */
+    .img-top    { flex: 220; }
+    .animation-stage { flex: 560; }
+    .img-bottom { flex: 140; }
+
+    .slogan-container {
+        padding-left: 5vw;
+        width: 100%;
+        overflow: visible;
     }
 
-    .animation-stage {
-        background-size: cover;
+    .slogan-track {
+        height: 40px;
+    }
+
+    .slogan-item {
+        font-size: 16px;
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+    .slogan-en {
+        font-size: 11px;
+    }
+
+    .car-item {
+        width: 65vw;
+        height: auto;
+    }
+
+    .car-item img {
+        width: 100%;
+        height: auto;
+    }
+    .footer-copy{
+      font-size: 10px;
     }
 }
